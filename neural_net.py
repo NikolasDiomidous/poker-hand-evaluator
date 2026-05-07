@@ -50,7 +50,7 @@ if __name__ == "__main__":
     print(f"\nTotal parameters: {sum(p.numel() for p in model.parameters()):,}")
 
     # Test με fake input
-    fake_input = torch.zeros(5, 52)   # batch of 5 samples, 52 features each
+    fake_input = torch.zeros(5, 69)   # batch of 5 samples, 69 features each
     fake_input[0, 51] = 1.0           # βάλε A♠
     fake_input[0, 38] = 1.0           # βάλε K♥
     output = model(fake_input)

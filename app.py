@@ -117,7 +117,7 @@ if run:
             st.error("Duplicate card detected! Each card can only appear once.")
         else:
             with st.spinner("Running Monte Carlo..."):
-                mc_result = simulate_win_probability(hole, board, num_simulations=mc_sims)
+                mc_result = simulate_win_probability(hole, board, min_sims=mc_sims, max_sims=mc_sims)
                 mc_win    = mc_result['win']
 
             nn_win = get_nn_prob(hole, board, model)
@@ -143,7 +143,7 @@ if run:
                 mc_probs = []
                 with st.spinner("Computing per-street Monte Carlo..."):
                     for b in boards_stages:
-                        r = simulate_win_probability(hole, b, num_simulations=mc_sims)
+                        r = simulate_win_probability(hole, b, min_sims=mc_sims, max_sims=mc_sims)
                         mc_probs.append(r['win'])
 
                 fig, ax = plt.subplots(figsize=(7, 4))

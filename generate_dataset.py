@@ -66,8 +66,8 @@ def generate(num_samples: int, sims_per_sample: int):
     Κύρια συνάρτηση: φτιάχνει το dataset.
     Επιστρέφει X (inputs) και y (labels).
     """
-    # X: κάθε γραμμή είναι ένα 52-bit vector (τα χαρτιά)
-    X = np.zeros((num_samples, 52), dtype=np.float32)
+    # X: κάθε γραμμή είναι ένα 69-dim vector (τα χαρτιά)
+    X = np.zeros((num_samples, 69), dtype=np.float32)
     # y: κάθε τιμή είναι η πιθανότητα νίκης (0.0 - 1.0)
     y = np.zeros(num_samples, dtype=np.float32)
 
@@ -78,7 +78,7 @@ def generate(num_samples: int, sims_per_sample: int):
         hole, board = random_hand()
 
         # Τρέξε Monte Carlo για να πάρεις την "αληθινή" πιθανότητα
-        result = simulate_win_probability(hole, board, num_simulations=sims_per_sample)
+        result = simulate_win_probability(hole, board, min_sims=sims_per_sample, max_sims=sims_per_sample)
 
         # Encode: hole + board μαζί σε ένα 52-bit vector
         X[i] = encode_cards(hole + board)

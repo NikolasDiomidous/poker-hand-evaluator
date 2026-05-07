@@ -43,7 +43,7 @@ The system has three layers, each solving a piece of the problem:
 ┌─────────────────────────────────────────────────────────┐
 │ Layer 3: Neural Network (PyTorch)                       │
 │ → Trained on 150K Monte Carlo samples                   │
-│ → Architecture: 69 → 128 → 64 → 1 (sigmoid)            │
+│ → Architecture: 69 → 128 → 64 → 1 (sigmoid)             │
 │ → Replaces 200ms simulation with 1ms inference          │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -55,12 +55,11 @@ The system has three layers, each solving a piece of the problem:
 ### Installation
 
 ```bash
-git clone https://github.com/USERNAME/poker-hand-evaluator.git
+git clone https://github.com/NikolasDiomidous/poker-hand-evaluator.git
 cd poker-hand-evaluator
 python -m venv venv
-venv\Scripts\activate    # Windows
-# source venv/bin/activate    # Mac/Linux
-pip install torch numpy streamlit matplotlib
+venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
 ### Usage
@@ -79,8 +78,8 @@ print(f"Win: {result['win']*100:.1f}%")
 ### Run Tests
 
 ```bash
-py test_evaluator.py    # 10 hand evaluation tests
-py test_monte_carlo.py  # Win probability validation
+py test_evaluator.py
+py test_monte_carlo.py
 ```
 
 ### Run the Streamlit App
@@ -110,14 +109,14 @@ sorted_ranks = sorted(ranks, key=lambda r: (-rank_counts[r], -r))
 # Correctly handles: full house, two pair, four of a kind, etc.
 ```
 
-### 3. 69-dim card encoding
+### 3. 69-dim card encoding with feature engineering
 
 Each input is a 69-dimensional vector:
 - `[0:52]` — one-hot bits: which cards are present
-- `[52:56]` — suit counts (normalized by 7): flush detection
-- `[56:69]` — rank counts (normalized by 4): pair/trip/quad detection
+- `[52:56]` — suit counts (normalized by 7): explicit flush detection
+- `[56:69]` — rank counts (normalized by 4): explicit pair/trip/quad detection
 
-This lets the network learn rank and suit structure without imposing a false ordering between suits (which are categorical, not ordinal).
+Adding the engineered features (suit/rank counts) meaningfully improved accuracy — the network no longer has to discover flush and pair structure from scratch.
 
 ---
 
@@ -128,6 +127,7 @@ This lets the network learn rank and suit structure without imposing a false ord
 - **Optimizer:** Adam, lr=1e-3
 - **Architecture:** 69 → 128 → 64 → 1, ReLU activations, sigmoid output
 - **Validation:** 90/10 train/test split
+- **Test accuracy:** 95% of predictions within ±5% of Monte Carlo ground truth
 
 ---
 
@@ -138,7 +138,7 @@ poker-hand-evaluator/
 ├── cards.py              # Card + Deck classes
 ├── evaluator.py          # 5-card and 7-card hand evaluation
 ├── monte_carlo.py        # Win probability via simulation
-├── neural_net.py         # PyTorch model definition (69 → 128 → 64 → 1)
+├── neural_net.py         # PyTorch model (69 → 128 → 64 → 1)
 ├── nn_evaluator.py       # NumPy-only NN (no PyTorch dependency)
 ├── generate_dataset.py   # Creates training data
 ├── upgrade_dataset.py    # Converts 52-dim dataset to 69-dim
@@ -148,6 +148,7 @@ poker-hand-evaluator/
 ├── visualize.py          # Win probability progression chart
 ├── test_evaluator.py     # Hand evaluation tests
 ├── test_monte_carlo.py   # Probability validation tests
+├── requirements.txt      # Python dependencies
 └── poker_model.pt        # Trained model weights
 ```
 
@@ -159,9 +160,15 @@ poker-hand-evaluator/
 - [ ] Bitmask-based 5-card evaluator (10ns/hand)
 - [ ] Multi-player support (currently 1v1)
 - [ ] Hyperparameter search (currently uses educated guesses)
+- [ ] Deploy live demo to Streamlit Community Cloud
 
 ---
 
 ## Author
 
-Built by Νικόλας Διομήδους — second-year ECE student at NTUA, exploring the intersection of algorithms, statistics, and machine learning.
+**Nikolas Diomidous** — Electrical & Computer Engineering, NTUA
+
+- GitHub: [@NikolasDiomidous](https://github.com/NikolasDiomidous)
+- Email: nik.diomidou@gmail.com
+
+Second-year ECE student exploring the intersection of algorithms, statistics, and machine learning.
